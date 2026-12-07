@@ -17,6 +17,10 @@ let pieceX = [];                // 터진 조각들의 x 좌표
 let pieceY = [];                // 터진 조각들의 y 좌표
 let pieceVX = [];               // 터진 조각들의 x 방향 속도
 let pieceVY = [];               // 터진 조각들의 y 방향 속도
+let score = 0;                  // 현재 점수
+let bestScore = 0;              // 최고 점수
+let lastLevel = 0;              // 1초 전 압력 단계
+let lastTime = 0;               // 마지막으로 점수를 검사한 시간 (ms)
 
 function setup() {
   createCanvas(500, 500);
@@ -71,6 +75,19 @@ function draw() {
     led[i] = int(rgb[i] * k);
   }
 
+  // 점수: 1초마다 검사해서 같은 단계를 유지했으면 점수 추가
+  let level = getLevel(size);
+  if (popped === false && millis() - lastTime > 1000) {
+    if (level === lastLevel) {
+      score += getPoint(level);
+    }
+    if (score > bestScore) {   // 최고 점수를 넘으면 바로 기록
+      bestScore = score;
+    }
+    lastLevel = level;
+    lastTime = millis();
+  }
+
   // 상태 표시
   let msg = '';
   if (started === false) {
@@ -81,8 +98,9 @@ function draw() {
   textSize(16);
   text('거리: ' + distance + 'cm   색상: ' + int(hueVal) + '   채도: ' + int(satVal) + '   속도: ' + speed, width/2, 25);
   text('LED RGB: ' + nf(led[0], 3) + ', ' + nf(led[1], 3) + ', ' + nf(led[2], 3) + msg, width/2, 50);
-  text('압력', 125, 80);
-  drawGauge(150, 72, 200, map(size, 50, 300, 0, 1));
+  text(level + '단계', 55, 80);
+  text('점수: ' + score + '   최고: ' + bestScore, 400, 80);
+  drawGauge(90, 72, 200, level);
 }
 
 // 유형4: 색상(0~360)과 채도(0~100)를 받아 풍선 색 [r, g, b]를 반환
@@ -146,23 +164,50 @@ function drawBalloon(x, y, s, rgb) {
   strokeWeight(1);
 }
 
-// 유형2: 위치(x, y), 폭(w), 비율(ratio)을 받아 압력 게이지를 그림
-function drawGauge(x, y, w, ratio) {
-  ratio = constrain(ratio, 0, 1);
-  noStroke();
-  if (ratio < 0.5) {          // 안전: 초록
-    fill(0, 200, 0);
+// 유형4: 풍선 크기(50~300)를 받아 압력 단계(1~6)를 반환
+function getLevel(s) {
+  let level = int(map(s, 50, 300, 1, 7));
+  return constrain(level, 1, 6);
+}
+
+// 유형4: 압력 단계를 받아 1초 유지할 때의 점수를 반환
+function getPoint(level) {
+  let point = 0;
+  switch (level) {
+    case 6:
+      point = 3;
+      break;
+    case 5:
+      point = 2;
+      break;
+    case 4:
+      point = 1;
+      break;
+    default:
+      point = 0;
+      break;
   }
-  else if (ratio < 0.8) {     // 주의: 노랑
-    fill(255, 200, 0);
-  }
-  else {                      // 위험: 빨강
-    fill(255, 0, 0);
-  }
-  rect(x, y, w * ratio, 15);  // 게이지 (사각형)
+  return point;
+}
+
+// 유형2: 위치(x, y), 폭(w), 단계(level)를 받아 6칸 압력 게이지를 그림
+function drawGauge(x, y, w, level) {
   stroke(0);
-  noFill();
-  rect(x, y, w, 15);          // 게이지 테두리
+  for (let i = 1; i <= 6; i++) {
+    if (i > level) {          // 아직 안 찬 칸: 흰색
+      fill(255);
+    }
+    else if (i <= 3) {        // 1~3단계: 초록 (0점)
+      fill(0, 200, 0);
+    }
+    else if (i <= 5) {        // 4~5단계: 주황 (1~2점)
+      fill(255, 150, 0);
+    }
+    else {                    // 6단계: 빨강 (3점)
+      fill(255, 0, 0);
+    }
+    rect(x + (i - 1) * w / 6, y, w / 6, 15);  // 게이지 한 칸 (사각형)
+  }
 }
 
 // 유형2: 터진 위치(x, y)를 받아 조각들을 배열에 만듦
@@ -195,6 +240,7 @@ function popBalloon() {         // 풍선 터뜨리기
 function newBalloon() {         // 새 풍선
   popped = false;
   size = 50;
+  score = 0;
 }
 
 // 유형2: RGB 값 3개를 받아 아두이노로 송신
