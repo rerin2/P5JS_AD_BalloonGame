@@ -29,8 +29,7 @@ function draw() {
 
   // 버튼을 누르면 새 풍선
   if (button === 0) {
-    popped = false;
-    size = 50;
+    newBalloon();
   }
 
   if (popped) {
@@ -40,24 +39,23 @@ function draw() {
     text('펑! 버튼을 누르면 새 풍선', width/2, height/2);
   }
   else {
-    // 손이 20cm 안에 있으면 풍선이 커지고, 멀어지면 바람이 조금씩 빠짐 (0은 측정 실패)
-    if (distance > 0 && distance < 20) {
+    // 손과의 거리에 따라 3구간 (0은 측정 실패 → 멀리 있는 것으로 처리)
+    if (distance > 0 && distance < 20) {         // 가까우면 풍선이 커짐
       size += 2;
     }
-    else if (size > 50) {
+    else if (distance >= 20 && distance < 40) {  // 중간 거리면 크기 유지
+      // 아무것도 하지 않음
+    }
+    else {                                       // 멀면 바람이 조금씩 빠짐
       size -= 0.5;
     }
+    size = constrain(size, 50, 400);
 
     if (size > 300) {  // 너무 커지면 터짐
-      popped = true;
+      popBalloon();
     }
     else {
-      // 풍선 그리기
-      stroke(0);
-      line(width/2, height/2 + size/2, width/2, height);  // 풍선 끈
-      noStroke();
-      fill(rgb[0], rgb[1], rgb[2]);
-      ellipse(width/2, height/2, size * 0.8, size);       // 풍선 몸통
+      drawBalloon(width/2, height/2, size, rgb);
     }
   }
 
@@ -77,6 +75,8 @@ function draw() {
   textSize(16);
   text('거리: ' + distance + 'cm   색상: ' + int(hueVal) + '   채도: ' + int(satVal), width/2, 25);
   text('LED RGB: ' + nf(led[0], 3) + ', ' + nf(led[1], 3) + ', ' + nf(led[2], 3) + msg, width/2, 50);
+  text('압력', 125, 80);
+  drawGauge(150, 72, 200, map(size, 50, 300, 0, 1));
 }
 
 // 유형4: 색상(0~360)과 채도(0~100)를 받아 풍선 색 [r, g, b]를 반환
@@ -125,6 +125,61 @@ function getLedRatio(s, isPopped) {
   }
 }
 
+// 유형2: 위치(x, y), 크기(s), 색(rgb)을 받아 풍선을 그림
+function drawBalloon(x, y, s, rgb) {
+  stroke(0);
+  strokeWeight(1);
+  line(x, y + s/2, x, height);                // 풍선 끈 (선)
+  noStroke();
+  fill(rgb[0], rgb[1], rgb[2]);
+  ellipse(x, y, s * 0.8, s);                  // 풍선 몸통 (원)
+  noFill();
+  stroke(255, 255, 255, 180);
+  strokeWeight(s * 0.04);
+  arc(x, y, s * 0.55, s * 0.75, radians(200), radians(250));  // 풍선 반사광 (원호)
+  strokeWeight(1);
+}
+
+// 유형2: 위치(x, y), 폭(w), 비율(ratio)을 받아 압력 게이지를 그림
+function drawGauge(x, y, w, ratio) {
+  ratio = constrain(ratio, 0, 1);
+  noStroke();
+  if (ratio < 0.5) {          // 안전: 초록
+    fill(0, 200, 0);
+  }
+  else if (ratio < 0.8) {     // 주의: 노랑
+    fill(255, 200, 0);
+  }
+  else {                      // 위험: 빨강
+    fill(255, 0, 0);
+  }
+  rect(x, y, w * ratio, 15);  // 게이지 (사각형)
+  stroke(0);
+  noFill();
+  rect(x, y, w, 15);          // 게이지 테두리
+}
+
+function popBalloon() {         // 풍선 터뜨리기
+  popped = true;
+}
+
+function newBalloon() {         // 새 풍선
+  popped = false;
+  size = 50;
+}
+
+// 유형2: RGB 값 3개를 받아 아두이노로 송신
+function sendRGB(r, g, b) {
+  port.write(r + ' ' + g + ' ' + b + '\n');
+}
+
+function mousePressed() {       // 이벤트함수: 마우스로 풍선을 클릭하면 터짐
+  let d = dist(mouseX, mouseY, width/2, height/2);
+  if (popped === false && d < size/2) {
+    popBalloon();
+  }
+}
+
 function serialEvent() {     // 수신값이 있으면 자동 호출
   let str = port.readLine(); // 개행까지의 수신 문자열 읽기
   if (!str) return;          // 한 줄이 다 오지 않았으면 빠져나가기
@@ -144,7 +199,7 @@ function serialEvent() {     // 수신값이 있으면 자동 호출
       satVal = map(float(value[3]), 0, 1023, 0, 100); // 채도
     }
   }
-  port.write(led[0] + ' ' + led[1] + ' ' + led[2] + '\n');  // RGB 값 → 아두이노
+  sendRGB(led[0], led[1], led[2]);  // RGB 값 → 아두이노
 }
 
 function makePortButton() {                    // 포트 첫 연결 시 포트 선택 버튼 생성
