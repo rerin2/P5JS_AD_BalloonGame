@@ -13,6 +13,10 @@ let speed = 2;                  // 풍선이 부푸는 속도 (키보드 1, 2, 3
 let popped = false;             // 풍선이 터졌는지
 let led = [0, 0, 0];            // 아두이노로 보낼 RGB LED 값 [r, g, b] (0~255)
 let started = false;            // 핸드셰이킹 시작 여부
+let pieceX = [];                // 터진 조각들의 x 좌표
+let pieceY = [];                // 터진 조각들의 y 좌표
+let pieceVX = [];               // 터진 조각들의 x 방향 속도
+let pieceVY = [];               // 터진 조각들의 y 방향 속도
 
 function setup() {
   createCanvas(500, 500);
@@ -35,6 +39,7 @@ function draw() {
 
   if (popped) {
     // 터진 화면
+    drawPieces(rgb);
     fill(0);
     textSize(22);
     text('펑! 버튼(또는 r키)을 누르면 새 풍선', width/2, height/2);
@@ -160,8 +165,31 @@ function drawGauge(x, y, w, ratio) {
   rect(x, y, w, 15);          // 게이지 테두리
 }
 
+// 유형2: 터진 위치(x, y)를 받아 조각들을 배열에 만듦
+function makePieces(x, y) {
+  for (let i = 0; i < 20; i++) {
+    pieceX[i] = x;
+    pieceY[i] = y;
+    pieceVX[i] = random(-5, 5);
+    pieceVY[i] = random(-6, 3);
+  }
+}
+
+// 유형2: 풍선 색(rgb)을 받아 터진 조각들을 움직이며 그림
+function drawPieces(rgb) {
+  noStroke();
+  fill(rgb[0], rgb[1], rgb[2]);
+  for (let i = 0; i < pieceX.length; i++) {
+    pieceX[i] += pieceVX[i];
+    pieceY[i] += pieceVY[i];
+    pieceVY[i] += 0.2;                        // 중력
+    rect(pieceX[i], pieceY[i], 10, 10);
+  }
+}
+
 function popBalloon() {         // 풍선 터뜨리기
   popped = true;
+  makePieces(width/2, height/2);
 }
 
 function newBalloon() {         // 새 풍선
