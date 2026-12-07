@@ -9,6 +9,7 @@ let button = 1;                 // 버튼값 (누르면 0)
 let hueVal = 0;                 // 풍선 색상 (0~360)
 let satVal = 100;               // 풍선 채도 (0~100)
 let size = 50;                  // 풍선 크기
+let speed = 2;                  // 풍선이 부푸는 속도 (키보드 1, 2, 3)
 let popped = false;             // 풍선이 터졌는지
 let led = [0, 0, 0];            // 아두이노로 보낼 RGB LED 값 [r, g, b] (0~255)
 let started = false;            // 핸드셰이킹 시작 여부
@@ -36,12 +37,12 @@ function draw() {
     // 터진 화면
     fill(0);
     textSize(22);
-    text('펑! 버튼을 누르면 새 풍선', width/2, height/2);
+    text('펑! 버튼(또는 r키)을 누르면 새 풍선', width/2, height/2);
   }
   else {
     // 손과의 거리에 따라 3구간 (0은 측정 실패 → 멀리 있는 것으로 처리)
     if (distance > 0 && distance < 20) {         // 가까우면 풍선이 커짐
-      size += 2;
+      size += speed;
     }
     else if (distance >= 20 && distance < 40) {  // 중간 거리면 크기 유지
       // 아무것도 하지 않음
@@ -73,7 +74,7 @@ function draw() {
   noStroke();
   fill(0);
   textSize(16);
-  text('거리: ' + distance + 'cm   색상: ' + int(hueVal) + '   채도: ' + int(satVal), width/2, 25);
+  text('거리: ' + distance + 'cm   색상: ' + int(hueVal) + '   채도: ' + int(satVal) + '   속도: ' + speed, width/2, 25);
   text('LED RGB: ' + nf(led[0], 3) + ', ' + nf(led[1], 3) + ', ' + nf(led[2], 3) + msg, width/2, 50);
   text('압력', 125, 80);
   drawGauge(150, 72, 200, map(size, 50, 300, 0, 1));
@@ -177,6 +178,25 @@ function mousePressed() {       // 이벤트함수: 마우스로 풍선을 클�
   let d = dist(mouseX, mouseY, width/2, height/2);
   if (popped === false && d < size/2) {
     popBalloon();
+  }
+}
+
+function keyPressed() {         // 이벤트함수: r = 새 풍선, 1/2/3 = 부푸는 속도
+  switch (key) {
+    case 'r':
+      newBalloon();
+      break;
+    case '1':
+      speed = 1;
+      break;
+    case '2':
+      speed = 2;
+      break;
+    case '3':
+      speed = 4;
+      break;
+    default:
+      break;
   }
 }
 
