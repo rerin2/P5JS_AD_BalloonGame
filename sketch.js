@@ -87,7 +87,7 @@ function draw() {
 function serialEvent() {     // 수신값이 있으면 자동 호출
   let str = port.readLine(); // 개행까지의 수신 문자열 읽기
   if (!str) return;          // 한 줄이 다 오지 않았으면 빠져나가기
-  str = trim(str);           // 공백, 줄바꿈 문자 삭제
+  str = str.trim();          // 공백, 줄바꿈 문자 삭제 (p5.js 2.x: trim() 대신 문자열.trim())
 
   if (str === 'A') {         // 아두이노의 시작신호
     if (started) return;     // 이미 시작했으면 남은 'A'는 무시 (응답 중복 방지)
@@ -95,7 +95,7 @@ function serialEvent() {     // 수신값이 있으면 자동 호출
     console.log('핸드셰이킹 시작!');
   }
   else {
-    let value = split(str, ',');  // 콤마로 나눠서 배열에 저장
+    let value = str.split(',');   // 콤마로 나눠서 배열에 저장 (p5.js 2.x: split() 대신 문자열.split())
     if (value.length == 4) {      // 값이 4개일 때만 적용 (깨진 값은 버림)
       distance = int(value[0]);
       button = int(value[1]);
