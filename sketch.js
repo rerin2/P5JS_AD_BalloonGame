@@ -1,4 +1,5 @@
-// p5.js(인터럽트 방식, 아두이노→P5.js 핸드셰이킹): 풍선 RGB
+// 풍선 유지하기 게임
+
 // 초음파 센서에 손을 가까이 대면 풍선이 커지고, 너무 커지면 터짐 / 버튼을 누르면 새 풍선
 // 가변저항1 = 풍선 색상(hue), 가변저항2 = 풍선 채도(saturation)
 // 수신: "거리,버튼,가변저항1,가변저항2" / 송신: 풍선 색 × 크기 비율 "r g b\n"
@@ -46,7 +47,7 @@ function draw() {
     drawPieces(rgb);
     fill(0);
     textSize(22);
-    text('펑! 버튼(또는 r키)을 누르면 새 풍선', width/2, height/2);
+    text('펑! 버튼(또는 r키)을 누르면 새 풍선', width / 2, height / 2);
   }
   else {
     // 손과의 거리에 따라 3구간 (0은 측정 실패 → 멀리 있는 것으로 처리)
@@ -65,7 +66,7 @@ function draw() {
       popBalloon();
     }
     else {
-      drawBalloon(width/2, height/2, size, rgb);
+      drawBalloon(width / 2, height / 2, size, rgb);
     }
   }
 
@@ -96,8 +97,8 @@ function draw() {
   noStroke();
   fill(0);
   textSize(16);
-  text('거리: ' + distance + 'cm   색상: ' + int(hueVal) + '   채도: ' + int(satVal) + '   속도: ' + speed, width/2, 25);
-  text('LED RGB: ' + nf(led[0], 3) + ', ' + nf(led[1], 3) + ', ' + nf(led[2], 3) + msg, width/2, 50);
+  text('거리: ' + distance + 'cm   색상: ' + int(hueVal) + '   채도: ' + int(satVal) + '   속도: ' + speed, width / 2, 25);
+  text('LED RGB: ' + nf(led[0], 3) + ', ' + nf(led[1], 3) + ', ' + nf(led[2], 3) + msg, width / 2, 50);
   text(level + '단계', 55, 80);
   text('점수: ' + score + '   최고: ' + bestScore, 400, 80);
   drawGauge(90, 72, 200, level);
@@ -153,7 +154,7 @@ function getLedRatio(s, isPopped) {
 function drawBalloon(x, y, s, rgb) {
   stroke(0);
   strokeWeight(1);
-  line(x, y + s/2, x, height);                // 풍선 끈 (선)
+  line(x, y + s / 2, x, height);                // 풍선 끈 (선)
   noStroke();
   fill(rgb[0], rgb[1], rgb[2]);
   ellipse(x, y, s * 0.8, s);                  // 풍선 몸통 (원)
@@ -234,7 +235,7 @@ function drawPieces(rgb) {
 
 function popBalloon() {         // 풍선 터뜨리기
   popped = true;
-  makePieces(width/2, height/2);
+  makePieces(width / 2, height / 2);
 }
 
 function newBalloon() {         // 새 풍선
@@ -249,8 +250,8 @@ function sendRGB(r, g, b) {
 }
 
 function mousePressed() {       // 이벤트함수: 마우스로 풍선을 클릭하면 터짐
-  let d = dist(mouseX, mouseY, width/2, height/2);
-  if (popped === false && d < size/2) {
+  let d = dist(mouseX, mouseY, width / 2, height / 2);
+  if (popped === false && d < size / 2) {
     popBalloon();
   }
 }

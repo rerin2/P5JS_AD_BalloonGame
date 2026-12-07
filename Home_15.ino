@@ -1,4 +1,4 @@
-// 아두이노 (인터럽트 방식): 풍선 RGB 핸드셰이킹
+
 // 수신: 풍선 색 × 크기 비율 RGB 값 "r g b\n" → RGB LED
 // 송신: "거리,버튼,가변저항1,가변저항2\r\n"
 
@@ -29,14 +29,15 @@ void setup() {
   }
 }
 
-void loop() { }
+void loop() {}
 
-void serialEvent() {         // 이벤트함수: 수신값이 있으면 자동 호출
-  int r = Serial.parseInt(); // 수신 문자열의 첫 번째 숫자
-  int g = Serial.parseInt(); // 두 번째 숫자
-  int b = Serial.parseInt(); // 세 번째 숫자
+void serialEvent() {                // 이벤트함수: 수신값이 있으면 자동 호출
+  int r = Serial.parseInt();        // 수신 문자열의 첫 번째 숫자
+  int g = Serial.parseInt();        // 두 번째 숫자
+  int b = Serial.parseInt();        // 세 번째 숫자
   while (Serial.available() > 0) {  // 남은 '\n'까지 비우기 (serialEvent 중복 호출 방지)
-    if (Serial.read() == '\n') break;
+    if (Serial.read() == '\n')
+      break;
   }
 
   // 애노드 공통형 RGB LED라면 255 - r 처럼 반대로 쓰기
@@ -52,9 +53,9 @@ void serialEvent() {         // 이벤트함수: 수신값이 있으면 자동 �
   digitalWrite(TRIG, LOW);
   int distance = pulseIn(ECHO, HIGH) * 0.017;
 
-  int button = digitalRead(BUTTON);       // 누르면 0, 안 누르면 1
-  int value_resi_1 = analogRead(VARIABLE_R1);   // 가변저항1 0~1023 
-  int value_resi_2 = analogRead(VARIABLE_R2);   // 0~1023
+  int button = digitalRead(BUTTON);            // 누르면 0, 안 누르면 1
+  int value_resi_1 = analogRead(VARIABLE_R1);  // 가변저항1 0~1023
+  int value_resi_2 = analogRead(VARIABLE_R2);  // 0~1023
 
   // 송신: "거리,버튼,가변저항1,가변저항2\r\n"
   Serial.print(distance);
